@@ -1,0 +1,218 @@
+{
+  "tier_1": {
+    "grantConsent": {
+      "successRate": 0,
+      "throughputTps": 0,
+      "avgLatencyMs": 0,
+      "p95LatencyMs": 0,
+      "p99LatencyMs": 0,
+      "minLatencyMs": 0,
+      "maxLatencyMs": 0,
+      "avgGasUsed": 0,
+      "successCount": 0,
+      "failCount": 20,
+      "totalTimeMs": 93.90999102592468
+    },
+    "createRecord": {
+      "successRate": 0,
+      "throughputTps": 0,
+      "avgLatencyMs": 0,
+      "p95LatencyMs": 0,
+      "p99LatencyMs": 0,
+      "minLatencyMs": 0,
+      "maxLatencyMs": 0,
+      "avgGasUsed": 0,
+      "successCount": 0,
+      "failCount": 20,
+      "totalTimeMs": 70.05928599834442
+    },
+    "fetchRecords": {
+      "successRate": 100,
+      "throughputTps": 1428.0869609373526,
+      "avgLatencyMs": 0.6877589786052704,
+      "p95LatencyMs": 1.3917649984359741,
+      "p99LatencyMs": 3.032903015613556,
+      "minLatencyMs": 0.2314770221710205,
+      "maxLatencyMs": 3.3373339772224426,
+      "avgGasUsed": 0,
+      "successCount": 100,
+      "failCount": 0,
+      "totalTimeMs": 70.02374696731567
+    },
+    "revokeConsent": {
+      "successRate": 0,
+      "throughputTps": 0,
+      "avgLatencyMs": 0,
+      "p95LatencyMs": 0,
+      "p99LatencyMs": 0,
+      "minLatencyMs": 0,
+      "maxLatencyMs": 0,
+      "avgGasUsed": 0,
+      "successCount": 0,
+      "failCount": 1,
+      "totalTimeMs": 5.924721956253052
+    }
+  },
+  "tier_10": {
+    "grantConsent": {
+      "successRate": 0,
+      "throughputTps": 0,
+      "avgLatencyMs": 0,
+      "p95LatencyMs": 0,
+      "p99LatencyMs": 0,
+      "minLatencyMs": 0,
+      "maxLatencyMs": 0,
+      "avgGasUsed": 0,
+      "successCount": 0,
+      "failCount": 100,
+      "totalTimeMs": 181.9786900281906
+    },
+    "createRecord": {
+      "successRate": 0,
+      "throughputTps": 0,
+      "avgLatencyMs": 0,
+      "p95LatencyMs": 0,
+      "p99LatencyMs": 0,
+      "minLatencyMs": 0,
+      "maxLatencyMs": 0,
+      "avgGasUsed": 0,
+      "successCount": 0,
+      "failCount": 100,
+      "totalTimeMs": 173.98372399806976
+    },
+    "fetchRecords": {
+      "successRate": 100,
+      "throughputTps": 1694.3997601734413,
+      "avgLatencyMs": 5.80222964310646,
+      "p95LatencyMs": 10.437781989574432,
+      "p99LatencyMs": 11.61711198091507,
+      "minLatencyMs": 1.736057996749878,
+      "maxLatencyMs": 15.482253968715668,
+      "avgGasUsed": 0,
+      "successCount": 500,
+      "failCount": 0,
+      "totalTimeMs": 295.08974903821945
+    },
+    "revokeConsent": {
+      "successRate": 0,
+      "throughputTps": 0,
+      "avgLatencyMs": 0,
+      "p95LatencyMs": 0,
+      "p99LatencyMs": 0,
+      "minLatencyMs": 0,
+      "maxLatencyMs": 0,
+      "avgGasUsed": 0,
+      "successCount": 0,
+      "failCount": 10,
+      "totalTimeMs": 15.279365003108978
+    }
+  },
+  "tier_50": {
+    "grantConsent": {
+      "successRate": 0,
+      "throughputTps": 0,
+      "avgLatencyMs": 0,
+      "p95LatencyMs": 0,
+      "p99LatencyMs": 0,
+      "minLatencyMs": 0,
+      "maxLatencyMs": 0,
+      "avgGasUsed": 0,
+      "successCount": 0,
+      "failCount": 250,
+      "totalTimeMs": 341.3392800092697
+    },
+    "createRecord": {
+      "successRate": 0,
+      "throughputTps": 0,
+      "avgLatencyMs": 0,
+      "p95LatencyMs": 0,
+      "p99LatencyMs": 0,
+      "minLatencyMs": 0,
+      "maxLatencyMs": 0,
+      "avgGasUsed": 0,
+      "successCount": 0,
+      "failCount": 250,
+      "totalTimeMs": 293.3481659889221
+    },
+    "fetchRecords": {
+      "successRate": 100,
+      "throughputTps": 2281.155595267522,
+      "avgLatencyMs": 21.620433030319212,
+      "p95LatencyMs": 29.7691810131073,
+      "p99LatencyMs": 31.787041008472443,
+      "minLatencyMs": 4.4495450258255005,
+      "maxLatencyMs": 32.65286898612976,
+      "avgGasUsed": 0,
+      "successCount": 1250,
+      "failCount": 0,
+      "totalTimeMs": 547.9678819775581
+    },
+    "revokeConsent": {
+      "successRate": 0,
+      "throughputTps": 0,
+      "avgLatencyMs": 0,
+      "p95LatencyMs": 0,
+      "p99LatencyMs": 0,
+      "minLatencyMs": 0,
+      "maxLatencyMs": 0,
+      "avgGasUsed": 0,
+      "successCount": 0,
+      "failCount": 50,
+      "totalTimeMs": 54.86732095479965
+    }
+  },
+  "tier_100": {
+    "grantConsent": {
+      "successRate": 0,
+      "throughputTps": 0,
+      "avgLatencyMs": 0,
+      "p95LatencyMs": 0,
+      "p99LatencyMs": 0,
+      "minLatencyMs": 0,
+      "maxLatencyMs": 0,
+      "avgGasUsed": 0,
+      "successCount": 0,
+      "failCount": 500,
+      "totalTimeMs": 305.285540997982
+    },
+    "createRecord": {
+      "successRate": 0,
+      "throughputTps": 0,
+      "avgLatencyMs": 0,
+      "p95LatencyMs": 0,
+      "p99LatencyMs": 0,
+      "minLatencyMs": 0,
+      "maxLatencyMs": 0,
+      "avgGasUsed": 0,
+      "successCount": 0,
+      "failCount": 500,
+      "totalTimeMs": 321.1412599682808
+    },
+    "fetchRecords": {
+      "successRate": 100,
+      "throughputTps": 1801.0507746511003,
+      "avgLatencyMs": 54.87675968668461,
+      "p95LatencyMs": 64.49507403373718,
+      "p99LatencyMs": 66.6971390247345,
+      "minLatencyMs": 11.710005044937134,
+      "maxLatencyMs": 68.5524719953537,
+      "avgGasUsed": 0,
+      "successCount": 2500,
+      "failCount": 0,
+      "totalTimeMs": 1388.0785790085793
+    },
+    "revokeConsent": {
+      "successRate": 0,
+      "throughputTps": 0,
+      "avgLatencyMs": 0,
+      "p95LatencyMs": 0,
+      "p99LatencyMs": 0,
+      "minLatencyMs": 0,
+      "maxLatencyMs": 0,
+      "avgGasUsed": 0,
+      "successCount": 0,
+      "failCount": 100,
+      "totalTimeMs": 64.74805796146393
+    }
+  }
+}

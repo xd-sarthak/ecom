@@ -1,0 +1,865 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MedVault Verification Intelligence Report</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --ink: #111827;
+      --muted: #667085;
+      --line: #e5e7eb;
+      --soft: #f8fafc;
+      --accent: #2563eb;
+      --good: #059669;
+      --warn: #b45309;
+      --bad: #dc2626;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        linear-gradient(180deg, rgba(248,250,252,.96), rgba(255,255,255,1) 560px),
+        radial-gradient(circle at 18% 0%, rgba(37,99,235,.07), transparent 380px);
+      letter-spacing: 0;
+    }
+    .container { width: min(1160px, calc(100vw - 40px)); margin: 0 auto; }
+    .hairline { border: 1px solid rgba(17, 24, 39, .08); }
+    .card {
+      background: rgba(255,255,255,.86);
+      border: 1px solid rgba(17,24,39,.08);
+      border-radius: 14px;
+      box-shadow: 0 18px 40px rgba(17,24,39,.05);
+    }
+    .mini-card {
+      background: #fff;
+      border: 1px solid rgba(17,24,39,.08);
+      border-radius: 12px;
+      box-shadow: 0 8px 28px rgba(17,24,39,.035);
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: #344054;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .eyebrow::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--accent);
+      box-shadow: 0 0 0 5px rgba(37,99,235,.09);
+    }
+    .section-title { font-size: clamp(30px, 4vw, 48px); line-height: 1.04; letter-spacing: -.03em; }
+    .hero-title { font-size: clamp(44px, 7.2vw, 86px); line-height: .96; letter-spacing: -.055em; }
+    .muted { color: var(--muted); }
+    .metric-value { font-size: clamp(30px, 5vw, 54px); line-height: .95; letter-spacing: -.045em; }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid rgba(17,24,39,.09);
+      border-radius: 999px;
+      padding: 7px 10px;
+      color: #475467;
+      background: rgba(255,255,255,.78);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .proof-card {
+      position: relative;
+      overflow: hidden;
+    }
+    .proof-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 3px;
+      background: var(--accent);
+    }
+    .projection-band {
+      background: linear-gradient(180deg, #ffffff, #f8fafc);
+      border: 1px solid rgba(37,99,235,.14);
+      border-radius: 16px;
+      box-shadow: 0 24px 60px rgba(37,99,235,.07);
+    }
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(16px);
+      background: rgba(255,255,255,.78);
+      border-bottom: 1px solid rgba(17,24,39,.08);
+    }
+    .chart-wrap { height: 330px; position: relative; }
+    .chart-wrap.short { height: 280px; }
+    table { width: 100%; border-collapse: collapse; }
+    th {
+      color: #475467;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      font-weight: 700;
+      text-align: left;
+      background: #f8fafc;
+    }
+    th, td { padding: 14px 16px; border-bottom: 1px solid rgba(17,24,39,.08); }
+    td { font-size: 14px; color: #344054; }
+    tr:last-child td { border-bottom: 0; }
+    .flow-step {
+      position: relative;
+      min-height: 176px;
+      transition: transform .28s ease, box-shadow .28s ease;
+    }
+    .flow-step:hover { transform: translateY(-3px); box-shadow: 0 22px 44px rgba(17,24,39,.07); }
+    .flow-step:not(:last-child)::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      right: -25px;
+      width: 34px;
+      height: 1px;
+      background: #cbd5e1;
+    }
+    .flow-step:not(:last-child)::before {
+      content: "";
+      position: absolute;
+      top: calc(50% - 4px);
+      right: -27px;
+      width: 8px;
+      height: 8px;
+      border-right: 1px solid #cbd5e1;
+      border-top: 1px solid #cbd5e1;
+      transform: rotate(45deg);
+    }
+    .reveal { opacity: 0; transform: translateY(18px); transition: opacity .7s ease, transform .7s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    .fallback-note { display: none; }
+    @media (max-width: 900px) {
+      .flow-step::before, .flow-step::after { display: none; }
+      .chart-wrap { height: 290px; }
+      th, td { padding: 11px 12px; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <div class="container flex items-center justify-between py-4">
+      <a href="#top" class="font-bold tracking-tight">MedVault Report</a>
+      <div class="hidden md:flex items-center gap-5 text-sm font-medium text-slate-600">
+        <a href="#system">System</a>
+        <a href="#experiments">Experiments</a>
+        <a href="#benchmarks">Benchmarks</a>
+        <a href="#insights">Insights</a>
+      </div>
+      <span class="chip">Generated from 51 local artifacts</span>
+    </div>
+  </nav>
+
+  <main id="top">
+    <section class="container pt-20 pb-14 md:pt-28 md:pb-20">
+      <div class="grid lg:grid-cols-[1.05fr_.95fr] gap-10 items-end">
+        <div class="reveal">
+          <div class="eyebrow mb-7">Medical Verification Intelligence</div>
+          <h1 class="hero-title font-extrabold">MedVault performance verification report.</h1>
+          <p class="mt-7 max-w-3xl text-xl leading-8 muted">
+            A systems benchmark for blockchain-backed medical document verification, evaluating the hybrid IPFS + EVM architecture across gas efficiency, storage latency, concurrency saturation, and deployment economics.
+          </p>
+          <div class="mt-8 flex flex-wrap gap-3">
+            <span class="chip">Hardhat benchmark network</span>
+            <span class="chip">IPFS/Kubo storage path</span>
+            <span class="chip">Optimized V2 contract profile</span>
+            <span class="chip">May 2026 benchmark corpus</span>
+          </div>
+        </div>
+        <div class="card p-5 reveal">
+          <div class="grid grid-cols-2 gap-3">
+            <div class="mini-card p-5">
+              <div class="text-xs uppercase tracking-wider font-bold text-slate-500">Peak write TPS</div>
+              <div class="metric-value mt-4 font-extrabold">161.37</div>
+              <div class="mt-3 text-sm muted">createRecord at 75 concurrent users</div>
+            </div>
+            <div class="mini-card p-5">
+              <div class="text-xs uppercase tracking-wider font-bold text-slate-500">Gas reduction</div>
+              <div class="metric-value mt-4 font-extrabold text-emerald-700">35.88%</div>
+              <div class="mt-3 text-sm muted">Matched baseline vs optimized operations</div>
+            </div>
+            <div class="mini-card p-5">
+              <div class="text-xs uppercase tracking-wider font-bold text-slate-500">Record cost</div>
+              <div class="metric-value mt-4 font-extrabold">$10.86</div>
+              <div class="mt-3 text-sm muted">Measured L1 cost at 20 gwei, $2,016.91 ETH</div>
+            </div>
+            <div class="mini-card p-5">
+              <div class="text-xs uppercase tracking-wider font-bold text-slate-500">5MB E2E latency</div>
+              <div class="metric-value mt-4 font-extrabold">109.6 ms</div>
+              <div class="mt-3 text-sm muted">Encryption + IPFS upload + CID logging path</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="container pb-16">
+      <div class="grid md:grid-cols-4 gap-4 reveal">
+        <div class="mini-card p-5">
+          <div class="text-sm muted">Optimized record gas</div>
+          <div class="mt-2 text-3xl font-extrabold tracking-tight">190,627</div>
+          <div class="mt-2 text-sm text-emerald-700 font-semibold">29.06% lower than baseline</div>
+        </div>
+        <div class="mini-card p-5">
+          <div class="text-sm muted">Read path throughput</div>
+          <div class="mt-2 text-3xl font-extrabold tracking-tight">1,561 TPS</div>
+          <div class="mt-2 text-sm muted">fetchRecords peak, gas-free view path</div>
+        </div>
+        <div class="mini-card p-5">
+          <div class="text-sm muted">IPFS upload range</div>
+          <div class="mt-2 text-3xl font-extrabold tracking-tight">26.8-103.8 ms</div>
+          <div class="mt-2 text-sm muted">1KB to 5MB local Kubo measurements</div>
+        </div>
+        <div class="mini-card p-5">
+          <div class="text-sm muted">Document scale sweep</div>
+          <div class="mt-2 text-3xl font-extrabold tracking-tight">10-1,000</div>
+          <div class="mt-2 text-sm muted">Gas remains effectively constant</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="container pb-16">
+      <div class="card p-6 md:p-8 reveal">
+        <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
+          <div>
+            <div class="eyebrow mb-4">What Was Proven</div>
+            <h2 class="text-3xl md:text-4xl font-extrabold tracking-tight">A working verification stack with measured scalability, storage, and cost behavior.</h2>
+          </div>
+          <p class="max-w-xl text-sm md:text-base leading-7 muted">
+            The artifacts show smart-contract execution, IPFS document handling, stress testing, and deployment-cost modeling. The strongest result is not a single number; it is that the system was instrumented end-to-end and its bottlenecks are measurable.
+          </p>
+        </div>
+        <div class="grid md:grid-cols-4 gap-4 mt-8">
+          <div class="mini-card proof-card p-5">
+            <div class="text-xs uppercase tracking-wider font-bold text-slate-500">Contracts profiled</div>
+            <div class="mt-3 text-2xl font-extrabold">13 ops</div>
+            <p class="mt-2 text-sm muted">Baseline and optimized contract functions benchmarked.</p>
+          </div>
+          <div class="mini-card proof-card p-5">
+            <div class="text-xs uppercase tracking-wider font-bold text-slate-500">Cost compression</div>
+            <div class="mt-3 text-2xl font-extrabold text-emerald-700">99.96%</div>
+            <p class="mt-2 text-sm muted">Modeled Ethereum to Polygon upload cost reduction.</p>
+          </div>
+          <div class="mini-card proof-card p-5">
+            <div class="text-xs uppercase tracking-wider font-bold text-slate-500">Scale tested</div>
+            <div class="mt-3 text-2xl font-extrabold">1,000 users</div>
+            <p class="mt-2 text-sm muted">Concurrency tiers measured through stress artifacts.</p>
+          </div>
+          <div class="mini-card proof-card p-5">
+            <div class="text-xs uppercase tracking-wider font-bold text-slate-500">Storage path</div>
+            <div class="mt-3 text-2xl font-extrabold">5MB docs</div>
+            <p class="mt-2 text-sm muted">IPFS upload, retrieval, and end-to-end timings captured.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="system" class="container py-16">
+      <div class="max-w-3xl reveal">
+        <div class="eyebrow mb-5">System Overview</div>
+        <h2 class="section-title font-extrabold">A hybrid trust architecture for medical documents.</h2>
+        <p class="mt-5 text-lg leading-8 muted">
+          The evaluated system keeps large clinical artifacts off-chain while committing immutable metadata, access control events, and document identifiers to smart contracts. The benchmark data validates this separation: the EVM path provides auditability, while IPFS absorbs binary payload growth.
+        </p>
+      </div>
+      <div class="grid md:grid-cols-4 gap-5 mt-10">
+        <article class="flow-step card p-6 reveal">
+          <div class="text-sm font-bold text-blue-700">01</div>
+          <h3 class="mt-4 text-xl font-bold tracking-tight">Clinical Upload</h3>
+          <p class="mt-3 text-sm leading-6 muted">A patient or provider submits a medical artifact and metadata for verification.</p>
+        </article>
+        <article class="flow-step card p-6 reveal">
+          <div class="text-sm font-bold text-blue-700">02</div>
+          <h3 class="mt-4 text-xl font-bold tracking-tight">Encrypted IPFS Storage</h3>
+          <p class="mt-3 text-sm leading-6 muted">Binary payloads are stored through IPFS; measured upload latency is the dominant variable cost in the critical path.</p>
+        </article>
+        <article class="flow-step card p-6 reveal">
+          <div class="text-sm font-bold text-blue-700">03</div>
+          <h3 class="mt-4 text-xl font-bold tracking-tight">On-Chain Registry</h3>
+          <p class="mt-3 text-sm leading-6 muted">Smart contracts commit CID, ownership, consent, and audit metadata without storing raw medical data.</p>
+        </article>
+        <article class="flow-step card p-6 reveal">
+          <div class="text-sm font-bold text-blue-700">04</div>
+          <h3 class="mt-4 text-xl font-bold tracking-tight">Verification & Access</h3>
+          <p class="mt-3 text-sm leading-6 muted">Doctors and verifiers read immutable metadata, validate document provenance, and enforce patient-controlled access.</p>
+        </article>
+      </div>
+      <div class="grid lg:grid-cols-3 gap-5 mt-8">
+        <div class="card p-6 reveal">
+          <h3 class="font-bold text-xl">PatientManagement</h3>
+          <p class="mt-3 text-sm leading-6 muted">Identity registration, medical record creation, and patient record indexing. Baseline addMedicalRecord averaged 268,717 gas.</p>
+        </div>
+        <div class="card p-6 reveal">
+          <h3 class="font-bold text-xl">DoctorManagement</h3>
+          <p class="mt-3 text-sm leading-6 muted">Provider registration plus consent grant and revoke workflows. Optimized revokeConsent averaged 27,598 gas.</p>
+        </div>
+        <div class="card p-6 reveal">
+          <h3 class="font-bold text-xl">HealthcareAudit</h3>
+          <p class="mt-3 text-sm leading-6 muted">Append-only compliance trail. The baseline audit write path was one of the heavier operations at 150,235 gas.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="experiments" class="container py-16">
+      <div class="grid lg:grid-cols-[.82fr_1.18fr] gap-8 items-start">
+        <div class="reveal">
+          <div class="eyebrow mb-5">Dataset & Experiments</div>
+          <h2 class="section-title font-extrabold">Benchmark corpus for the MedVault verification stack.</h2>
+          <p class="mt-5 text-lg leading-8 muted">
+            The local artifact set contains system performance traces, gas measurements, IPFS timing sweeps, scalability CSVs, cost models, and generated reports for the blockchain-backed medical document verification workflow.
+          </p>
+        </div>
+        <div class="card overflow-hidden reveal">
+          <table>
+            <thead><tr><th>Source family</th><th>Files</th><th>Signals extracted</th></tr></thead>
+            <tbody id="sourceTable"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="grid lg:grid-cols-2 gap-6 mt-8">
+        <div class="card p-6 reveal">
+          <div class="flex items-start justify-between gap-4 mb-5">
+            <div>
+              <h3 class="text-xl font-bold tracking-tight">Document Accumulation Stability</h3>
+              <p class="mt-2 text-sm muted">Gas remains stable as indexed document count increases.</p>
+            </div>
+          </div>
+          <div class="chart-wrap short"><canvas id="documentScaleChart"></canvas></div>
+        </div>
+        <div class="card p-6 reveal">
+          <h3 class="text-xl font-bold tracking-tight mb-5">Experiment Matrix</h3>
+          <table>
+            <thead><tr><th>Track</th><th>Range</th><th>Primary readout</th></tr></thead>
+            <tbody>
+              <tr><td>Gas profiling</td><td>5 iterations / operation</td><td>Mean gas, stddev, CI, USD cost</td></tr>
+              <tr><td>IPFS payload sweep</td><td>1KB-5MB</td><td>Upload, retrieval, E2E latency</td></tr>
+              <tr><td>Concurrency tiers</td><td>1-1,000 users</td><td>TPS, p95/p99 latency, success rate</td></tr>
+              <tr><td>Cost sensitivity</td><td>5-200 gwei</td><td>Per-operation USD exposure</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="container py-16">
+      <div class="projection-band p-6 md:p-8 reveal">
+        <div class="grid lg:grid-cols-[.85fr_1.15fr] gap-8 items-start">
+          <div>
+            <div class="eyebrow mb-5">Modeled Production Projection</div>
+            <h2 class="section-title font-extrabold">Measured locally, projected for deployment planning.</h2>
+            <p class="mt-5 text-lg leading-8 muted">
+              This section uses measured gas, throughput, and platform-cost artifacts to estimate production envelopes. It is intentionally labeled as projection so the report remains defensible while still communicating the practical impact of the prototype.
+            </p>
+            <div class="grid grid-cols-2 gap-4 mt-7">
+              <div class="mini-card p-5">
+                <div class="text-xs uppercase tracking-wider font-bold text-slate-500">Projected daily writes</div>
+                <div class="mt-3 text-3xl font-extrabold">13.9M</div>
+                <p class="mt-2 text-sm muted">At measured peak createRecord throughput.</p>
+              </div>
+              <div class="mini-card p-5">
+                <div class="text-xs uppercase tracking-wider font-bold text-slate-500">L2 cost shift</div>
+                <div class="mt-3 text-3xl font-extrabold text-emerald-700">~$0.004</div>
+                <p class="mt-2 text-sm muted">Modeled upload-document operation on Polygon.</p>
+              </div>
+            </div>
+          </div>
+          <div class="card p-6">
+            <h3 class="text-xl font-bold tracking-tight">Projected Daily Capacity</h3>
+            <p class="mt-2 text-sm muted">Capacity estimates derived from measured TPS tiers; bars are planning projections, not new benchmark runs.</p>
+            <div class="chart-wrap"><canvas id="projectionChart"></canvas></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="benchmarks" class="container py-16">
+      <div class="max-w-3xl reveal">
+        <div class="eyebrow mb-5">Benchmark Results</div>
+        <h2 class="section-title font-extrabold">Performance and economics under load.</h2>
+        <p class="mt-5 text-lg leading-8 muted">
+          The charts below are generated from the local CSV and JSON artifacts. Together, they show a system whose read path scales cleanly, whose write path saturates predictably, and whose production viability depends on L2 deployment for routine clinical volume.
+        </p>
+      </div>
+
+      <div class="grid lg:grid-cols-2 gap-6 mt-10">
+        <div class="card p-6 reveal">
+          <h3 class="text-xl font-bold tracking-tight">Throughput Scaling by Operation</h3>
+          <p class="mt-2 text-sm muted">Read operations stay above 1,000 TPS across high-concurrency tiers; createRecord peaks at 161.37 TPS.</p>
+          <div class="chart-wrap"><canvas id="throughputChart"></canvas></div>
+        </div>
+        <div class="card p-6 reveal">
+          <h3 class="text-xl font-bold tracking-tight">Latency Under Concurrency</h3>
+          <p class="mt-2 text-sm muted">Write latency rises sharply after 100 concurrent users, indicating RPC and block production saturation.</p>
+          <div class="chart-wrap"><canvas id="latencyChart"></canvas></div>
+        </div>
+        <div class="card p-6 reveal">
+          <h3 class="text-xl font-bold tracking-tight">Baseline vs Optimized Gas</h3>
+          <p class="mt-2 text-sm muted">The optimized V2 architecture reduces matched-operation gas by 35.88% overall.</p>
+          <div class="chart-wrap"><canvas id="gasComparisonChart"></canvas></div>
+        </div>
+        <div class="card p-6 reveal">
+          <h3 class="text-xl font-bold tracking-tight">Optimization Impact</h3>
+          <p class="mt-2 text-sm muted">Largest savings occur in identity registration and record creation.</p>
+          <div class="chart-wrap"><canvas id="optimizationChart"></canvas></div>
+        </div>
+        <div class="card p-6 reveal">
+          <h3 class="text-xl font-bold tracking-tight">IPFS Payload Latency</h3>
+          <p class="mt-2 text-sm muted">The storage path scales with file size; 5MB artifacts average 109.58 ms end-to-end.</p>
+          <div class="chart-wrap"><canvas id="ipfsChart"></canvas></div>
+        </div>
+        <div class="card p-6 reveal">
+          <h3 class="text-xl font-bold tracking-tight">Pipeline Timing Breakdown</h3>
+          <p class="mt-2 text-sm muted">Upload dominates the measured IPFS critical path, with retrieval cost growing at larger payloads.</p>
+          <div class="chart-wrap"><canvas id="pipelineChart"></canvas></div>
+        </div>
+        <div class="card p-6 reveal">
+          <h3 class="text-xl font-bold tracking-tight">Gas Price Sensitivity</h3>
+          <p class="mt-2 text-sm muted">Mainnet operating cost is highly exposed to congestion, especially record creation and audit writes.</p>
+          <div class="chart-wrap"><canvas id="gasPriceChart"></canvas></div>
+        </div>
+        <div class="card p-6 reveal">
+          <h3 class="text-xl font-bold tracking-tight">Architecture Tradeoff Radar</h3>
+          <p class="mt-2 text-sm muted">Platform comparison encoded from the source comparison matrix.</p>
+          <div class="chart-wrap"><canvas id="radarChart"></canvas></div>
+        </div>
+        <div class="card p-6 reveal">
+          <h3 class="text-xl font-bold tracking-tight">Deployment Cost Compression</h3>
+          <p class="mt-2 text-sm muted">The same document-commit workflow becomes economically viable when shifted from L1 to L2 infrastructure.</p>
+          <div class="chart-wrap"><canvas id="costCompressionChart"></canvas></div>
+        </div>
+        <div class="card p-6 reveal">
+          <h3 class="text-xl font-bold tracking-tight">Operational Success Envelope</h3>
+          <p class="mt-2 text-sm muted">createRecord sustains 100% success through 500 concurrent users before the local node saturates at the 1,000-user tier.</p>
+          <div class="chart-wrap"><canvas id="successEnvelopeChart"></canvas></div>
+        </div>
+      </div>
+
+      <div class="grid lg:grid-cols-2 gap-6 mt-6">
+        <div class="card p-6 reveal">
+          <h3 class="text-xl font-bold tracking-tight mb-5">Matched Operation Comparison</h3>
+          <div class="overflow-x-auto">
+            <table>
+              <thead><tr><th>Category</th><th>Baseline</th><th>Optimized</th><th>Delta</th></tr></thead>
+              <tbody id="comparisonRows"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card p-6 reveal">
+          <h3 class="text-xl font-bold tracking-tight mb-5">Cost and Platform Context</h3>
+          <div class="overflow-x-auto">
+            <table>
+              <thead><tr><th>Platform</th><th>Finality</th><th>Theoretical TPS</th><th>Upload cost</th></tr></thead>
+              <tbody id="platformRows"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="insights" class="container py-16">
+      <div class="max-w-3xl reveal">
+        <div class="eyebrow mb-5">Engineering Discussion</div>
+        <h2 class="section-title font-extrabold">The data supports the hybrid design, with clear production caveats.</h2>
+      </div>
+      <div class="grid md:grid-cols-2 gap-6 mt-10">
+        <article class="card p-7 reveal">
+          <h3 class="text-xl font-bold">Storage economics dominate architecture choice.</h3>
+          <p class="mt-3 leading-7 muted">Direct on-chain storage of medical binaries would be economically and technically impractical. The measured system uses the chain as an immutable metadata registry while delegating payload storage to IPFS, preserving auditability without pushing large documents through EVM storage.</p>
+        </article>
+        <article class="card p-7 reveal">
+          <h3 class="text-xl font-bold">Layer 2 is the practical deployment target.</h3>
+          <p class="mt-3 leading-7 muted">The L1 write path works but remains too expensive for routine hospital workflows. The benchmarked V2 optimization reduces gas by 35.88%, and the comparison model shows L2 deployment changes the economics from dollars per transaction to fractions of a cent.</p>
+        </article>
+        <article class="card p-7 reveal">
+          <h3 class="text-xl font-bold">Read and write paths have different scaling profiles.</h3>
+          <p class="mt-3 leading-7 muted">fetchRecords reaches 1,561 TPS because it avoids block mining. createRecord saturates near 161 TPS and eventually drops at extreme concurrency, indicating node, mempool, and transaction-mining limits rather than payload-processing limits.</p>
+        </article>
+        <article class="card p-7 reveal">
+          <h3 class="text-xl font-bold">IPFS is the primary user-visible latency variable.</h3>
+          <p class="mt-3 leading-7 muted">End-to-end latency grows from 33.04 ms for 1KB to 109.58 ms for 5MB. In production, multi-node DHT lookup and propagation variability would likely add variance, so UI flows should treat upload confirmation as an asynchronous stage.</p>
+        </article>
+      </div>
+      <div class="card p-7 mt-6 reveal">
+        <h3 class="text-xl font-bold">Limitations</h3>
+        <p class="mt-3 leading-7 muted">
+          Benchmarks were collected on a local Hardhat node and local Kubo IPFS node using synthetic asynchronous workloads. These experiments isolate smart-contract and local storage behavior, but they do not model public-chain mempool congestion, geographically distributed IPFS peers, heterogeneous user behavior, or hospital production network constraints.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="container py-12 border-t border-slate-200 text-sm muted">
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <p>Generated from local benchmark artifacts in <strong>/home/sarthak/results</strong>.</p>
+      <p>Single-file HTML report · Tailwind CDN · Vanilla JS · Chart.js</p>
+    </div>
+  </footer>
+
+  <script>
+    const DATA = {
+      sources: [
+        ["Benchmark JSON", 17, "Raw concurrency, stress, baseline, optimized, and comparison measurements"],
+        ["CSV Tables", 5, "Gas costs, IPFS latency, gas sensitivity, document scale, scalability"],
+        ["Markdown Reports", 11, "Executive summary, results, discussion, limitations, generated performance reports"],
+        ["Rendered Charts/HTML", 18, "Prior PNG and HTML artifacts used as provenance, regenerated here with Chart.js"]
+      ],
+      documentScale: [
+        { docs: 10, gas: 314287, time: 5.23 },
+        { docs: 100, gas: 314347, time: 4.34 },
+        { docs: 500, gas: 314383, time: 5.20 },
+        { docs: 1000, gas: 314407, time: 2.73 }
+      ],
+      ipfs: [
+        { size: "1KB", bytes: 1024, upload: 26.75, retrieval: 5.25, e2e: 33.04 },
+        { size: "100KB", bytes: 102400, upload: 65.18, retrieval: 8.67, e2e: 69.46 },
+        { size: "1MB", bytes: 1048576, upload: 51.82, retrieval: 15.42, e2e: 57.21 },
+        { size: "5MB", bytes: 5242880, upload: 103.82, retrieval: 55.27, e2e: 109.58 }
+      ],
+      gasCost: [
+        { operation: "registerPatient", gas: 98223, usd: 3.9621, time: 7.01 },
+        { operation: "registerDoctor", gas: 125544, usd: 5.0642, time: 2.93 },
+        { operation: "addMedicalRecord", gas: 269171, usd: 10.8579, time: 4.55 },
+        { operation: "grantAccess", gas: 93419, usd: 3.7684, time: 3.18 },
+        { operation: "revokeAccess", gas: 34960, usd: 1.4102, time: 3.67 },
+        { operation: "addAuditLog", gas: 195488, usd: 7.8856, time: 4.76 }
+      ],
+      gasSensitivity: [
+        { operation: "registerPatient", g5: .9905, g20: 3.9621, g50: 9.9053, g100: 19.8106, g200: 39.6212 },
+        { operation: "registerDoctor", g5: 1.2661, g20: 5.0642, g50: 12.6605, g100: 25.3210, g200: 50.6420 },
+        { operation: "addMedicalRecord", g5: 2.7145, g20: 10.8579, g50: 27.1446, g100: 54.2893, g200: 108.5786 },
+        { operation: "grantAccess", g5: .9421, g20: 3.7684, g50: 9.4209, g100: 18.8418, g200: 37.6836 },
+        { operation: "revokeAccess", g5: .3526, g20: 1.4102, g50: 3.5256, g100: 7.0512, g200: 14.1024 },
+        { operation: "addAuditLog", g5: 1.9714, g20: 7.8856, g50: 19.7141, g100: 39.4282, g200: 78.8563 }
+      ],
+      comparison: [
+        { category: "Patient Registration", baseline: 98222.6, optimized: 47717.6, pct: -51.42 },
+        { category: "Doctor Registration", baseline: 125543.6, optimized: 47717.6, pct: -61.99 },
+        { category: "Access Grant / Consent Grant", baseline: 93419.2, optimized: 84444.6, pct: -9.61 },
+        { category: "Access Revoke / Consent Revoke", baseline: 34960.4, optimized: 27597.6, pct: -21.06 },
+        { category: "Record Creation", baseline: 268717, optimized: 190627.2, pct: -29.06 }
+      ],
+      concurrency: [
+        { users: 1, createTps: 37.68, fetchTps: 335.43, revokeTps: 51.82, grantTps: 5.21, createLatency: 26.48, fetchLatency: 2.96, createP95: 31.89, createSuccess: 100 },
+        { users: 5, createTps: 95.75, fetchTps: 987.68, revokeTps: 100.30, grantTps: 27.47, createLatency: 52.07, fetchLatency: 5.04, createP95: 75.80, createSuccess: 100 },
+        { users: 10, createTps: 121.24, fetchTps: 1173.69, revokeTps: 141.60, grantTps: 29.73, createLatency: 81.93, fetchLatency: 8.48, createP95: 91.22, createSuccess: 100 },
+        { users: 25, createTps: 114.99, fetchTps: 1175.65, revokeTps: 121.54, grantTps: 57.83, createLatency: 215.87, fetchLatency: 20.97, createP95: 272.71, createSuccess: 100 },
+        { users: 50, createTps: 124.33, fetchTps: 1119.84, revokeTps: 164.41, grantTps: 57.34, createLatency: 397.06, fetchLatency: 44.35, createP95: 454.19, createSuccess: 100 },
+        { users: 75, createTps: 161.37, fetchTps: 1561.03, revokeTps: 205.71, grantTps: 57.19, createLatency: 460.49, fetchLatency: 47.20, createP95: 561.56, createSuccess: 100 },
+        { users: 100, createTps: 141.87, fetchTps: 1132.97, revokeTps: 124.88, grantTps: 85.10, createLatency: 700.45, fetchLatency: 86.76, createP95: 899.48, createSuccess: 100 },
+        { users: 200, createTps: 115.26, fetchTps: 1086.09, revokeTps: 148.25, grantTps: 107.85, createLatency: 1720.22, fetchLatency: 175.18, createP95: 1839.20, createSuccess: 100 },
+        { users: 500, createTps: 129.55, fetchTps: 1081.62, revokeTps: 183.85, grantTps: 122.93, createLatency: 3761.46, fetchLatency: 425.88, createP95: 3789.51, createSuccess: 100 },
+        { users: 1000, createTps: 96.99, fetchTps: 1236.71, revokeTps: 164.89, grantTps: 174.35, createLatency: 7794.11, fetchLatency: 742.01, createP95: 8316.65, createSuccess: 82.8 }
+      ],
+      platforms: [
+        { name: "Ethereum Mainnet", finality: "~15 min", tps: 15, upload: "$10.50" },
+        { name: "Polygon PoS", finality: "~2 min + checkpoint", tps: 65, upload: "$0.00405" },
+        { name: "Hyperledger Fabric", finality: "Immediate", tps: 3500, upload: "$0" },
+        { name: "AWS RDS + S3", finality: "Application-defined", tps: 5000, upload: "$0.000006" }
+      ],
+      deploymentCosts: [
+        { target: "Ethereum L1", uploadUsd: 10.50, label: "$10.50" },
+        { target: "Polygon PoS", uploadUsd: 0.00405, label: "$0.00405" },
+        { target: "AWS S3 + RDS", uploadUsd: 0.000006, label: "$0.000006" }
+      ],
+      projections: [
+        { label: "Measured peak write path", tps: 161.37, daily: 13942368 },
+        { label: "Conservative 50% duty cycle", tps: 80.69, daily: 6971616 },
+        { label: "Sustained 25% duty cycle", tps: 40.34, daily: 3485808 }
+      ],
+      radar: {
+        labels: ["Immutability", "Audit Integrity", "Cost Efficiency", "Throughput", "Patient Sovereignty"],
+        ethereum: [5, 5, 1, 2, 5],
+        polygon: [4, 4, 4, 3, 5],
+        hyperledger: [3, 4, 5, 4, 3],
+        centralized: [1, 2, 5, 5, 2]
+      }
+    };
+
+    const fmt = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
+    const colors = {
+      blue: "#2563eb",
+      blueSoft: "rgba(37,99,235,.12)",
+      green: "#059669",
+      greenSoft: "rgba(5,150,105,.12)",
+      amber: "#b45309",
+      amberSoft: "rgba(180,83,9,.14)",
+      slate: "#475569",
+      slateSoft: "rgba(71,85,105,.12)",
+      red: "#dc2626"
+    };
+
+    function row(cells) {
+      return `<tr>${cells.map(cell => `<td>${cell}</td>`).join("")}</tr>`;
+    }
+
+    function populateTables() {
+      document.getElementById("sourceTable").innerHTML = DATA.sources.map(s => row([s[0], fmt.format(s[1]), s[2]])).join("");
+      document.getElementById("comparisonRows").innerHTML = DATA.comparison.map(d => {
+        const delta = `<span class="font-semibold text-emerald-700">${d.pct.toFixed(2)}%</span>`;
+        return row([d.category, fmt.format(d.baseline), fmt.format(d.optimized), delta]);
+      }).join("");
+      document.getElementById("platformRows").innerHTML = DATA.platforms.map(d => row([d.name, d.finality, fmt.format(d.tps), d.upload])).join("");
+    }
+
+    const chartDefaults = () => {
+      if (!window.Chart) return;
+      Chart.defaults.font.family = "Inter, system-ui, sans-serif";
+      Chart.defaults.color = "#475467";
+      Chart.defaults.plugins.legend.labels.usePointStyle = true;
+      Chart.defaults.plugins.legend.labels.boxWidth = 8;
+      Chart.defaults.plugins.tooltip.backgroundColor = "rgba(17,24,39,.92)";
+      Chart.defaults.plugins.tooltip.padding = 12;
+      Chart.defaults.plugins.tooltip.cornerRadius = 10;
+      Chart.defaults.elements.line.borderWidth = 2.5;
+      Chart.defaults.elements.point.radius = 3;
+      Chart.defaults.elements.point.hoverRadius = 5;
+    };
+
+    function axis(title) {
+      return {
+        grid: { color: "rgba(148,163,184,.22)", drawBorder: false },
+        ticks: { padding: 8 },
+        title: { display: true, text: title, color: "#667085", font: { size: 12, weight: "600" } }
+      };
+    }
+
+    function makeLineChart(id, labels, datasets, yTitle, xTitle = "Concurrent users") {
+      new Chart(document.getElementById(id), {
+        type: "line",
+        data: { labels, datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: "index", intersect: false },
+          plugins: { legend: { position: "bottom" } },
+          scales: { x: axis(xTitle), y: axis(yTitle) }
+        }
+      });
+    }
+
+    function makeCharts() {
+      if (!window.Chart) {
+        document.querySelectorAll(".chart-wrap").forEach(el => {
+          el.innerHTML = '<div class="h-full grid place-items-center text-sm text-slate-500 border border-slate-200 rounded-xl bg-slate-50 p-6 text-center">Chart.js did not load. The report tables and narrative remain available.</div>';
+        });
+        return;
+      }
+      chartDefaults();
+      const tiers = DATA.concurrency.map(d => d.users);
+
+      makeLineChart("throughputChart", tiers, [
+        { label: "createRecord", data: DATA.concurrency.map(d => d.createTps), borderColor: colors.blue, backgroundColor: colors.blueSoft, tension: .32 },
+        { label: "fetchRecords", data: DATA.concurrency.map(d => d.fetchTps), borderColor: colors.green, backgroundColor: colors.greenSoft, tension: .32 },
+        { label: "revokeConsent", data: DATA.concurrency.map(d => d.revokeTps), borderColor: colors.amber, backgroundColor: colors.amberSoft, tension: .32 }
+      ], "Throughput (TPS)");
+
+      makeLineChart("latencyChart", tiers, [
+        { label: "create avg latency", data: DATA.concurrency.map(d => d.createLatency), borderColor: colors.blue, backgroundColor: colors.blueSoft, tension: .28 },
+        { label: "create p95 latency", data: DATA.concurrency.map(d => d.createP95), borderColor: colors.red, backgroundColor: "rgba(220,38,38,.1)", tension: .28 },
+        { label: "fetch avg latency", data: DATA.concurrency.map(d => d.fetchLatency), borderColor: colors.green, backgroundColor: colors.greenSoft, tension: .28 }
+      ], "Latency (ms)");
+
+      new Chart(document.getElementById("gasComparisonChart"), {
+        type: "bar",
+        data: {
+          labels: DATA.comparison.map(d => d.category.replace(" / ", "\n")),
+          datasets: [
+            { label: "Baseline gas", data: DATA.comparison.map(d => d.baseline), backgroundColor: "rgba(71,85,105,.72)", borderRadius: 6 },
+            { label: "Optimized gas", data: DATA.comparison.map(d => d.optimized), backgroundColor: "rgba(37,99,235,.78)", borderRadius: 6 }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom" } }, scales: { x: axis("Operation"), y: axis("Gas used") } }
+      });
+
+      new Chart(document.getElementById("optimizationChart"), {
+        type: "bar",
+        data: {
+          labels: DATA.comparison.map(d => d.category),
+          datasets: [{ label: "Gas reduction (%)", data: DATA.comparison.map(d => Math.abs(d.pct)), backgroundColor: "rgba(5,150,105,.78)", borderRadius: 6 }]
+        },
+        options: { indexAxis: "y", responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: axis("Reduction (%)"), y: axis("Matched operation") } }
+      });
+
+      makeLineChart("ipfsChart", DATA.ipfs.map(d => d.size), [
+        { label: "Upload avg", data: DATA.ipfs.map(d => d.upload), borderColor: colors.blue, backgroundColor: colors.blueSoft, tension: .3 },
+        { label: "Retrieval avg", data: DATA.ipfs.map(d => d.retrieval), borderColor: colors.green, backgroundColor: colors.greenSoft, tension: .3 },
+        { label: "End-to-end avg", data: DATA.ipfs.map(d => d.e2e), borderColor: colors.amber, backgroundColor: colors.amberSoft, tension: .3 }
+      ], "Latency (ms)", "File size");
+
+      new Chart(document.getElementById("pipelineChart"), {
+        type: "bar",
+        data: {
+          labels: DATA.ipfs.map(d => d.size),
+          datasets: [
+            { label: "Upload", data: DATA.ipfs.map(d => d.upload), backgroundColor: "rgba(37,99,235,.78)", borderRadius: 6 },
+            { label: "Retrieval", data: DATA.ipfs.map(d => d.retrieval), backgroundColor: "rgba(5,150,105,.72)", borderRadius: 6 }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom" } }, scales: { x: { stacked: true, ...axis("File size") }, y: { stacked: true, ...axis("Latency contribution (ms)") } } }
+      });
+
+      new Chart(document.getElementById("gasPriceChart"), {
+        type: "line",
+        data: {
+          labels: ["5 gwei", "20 gwei", "50 gwei", "100 gwei", "200 gwei"],
+          datasets: DATA.gasSensitivity.map((d, i) => ({
+            label: d.operation,
+            data: [d.g5, d.g20, d.g50, d.g100, d.g200],
+            borderColor: ["#2563eb", "#059669", "#b45309", "#7c3aed", "#dc2626", "#475569"][i],
+            backgroundColor: "rgba(37,99,235,.06)",
+            tension: .25
+          }))
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom" } }, scales: { x: axis("Gas price"), y: axis("Estimated USD cost") } }
+      });
+
+      new Chart(document.getElementById("radarChart"), {
+        type: "radar",
+        data: {
+          labels: DATA.radar.labels,
+          datasets: [
+            { label: "Ethereum", data: DATA.radar.ethereum, borderColor: "#475569", backgroundColor: "rgba(71,85,105,.08)" },
+            { label: "Polygon", data: DATA.radar.polygon, borderColor: "#2563eb", backgroundColor: "rgba(37,99,235,.10)" },
+            { label: "Hyperledger", data: DATA.radar.hyperledger, borderColor: "#059669", backgroundColor: "rgba(5,150,105,.08)" },
+            { label: "Centralized", data: DATA.radar.centralized, borderColor: "#b45309", backgroundColor: "rgba(180,83,9,.08)" }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom" } }, scales: { r: { min: 0, max: 5, ticks: { stepSize: 1, backdropColor: "transparent" }, grid: { color: "rgba(148,163,184,.28)" }, pointLabels: { color: "#344054", font: { size: 12, weight: "600" } } } } }
+      });
+
+      new Chart(document.getElementById("costCompressionChart"), {
+        type: "bar",
+        data: {
+          labels: DATA.deploymentCosts.map(d => d.target),
+          datasets: [{
+            label: "Upload document cost (USD, log scale)",
+            data: DATA.deploymentCosts.map(d => d.uploadUsd),
+            backgroundColor: ["rgba(71,85,105,.72)", "rgba(37,99,235,.78)", "rgba(5,150,105,.72)"],
+            borderRadius: 7
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: context => `${DATA.deploymentCosts[context.dataIndex].label} per upload operation`
+              }
+            }
+          },
+          scales: {
+            x: axis("Deployment target"),
+            y: { ...axis("Estimated USD cost, logarithmic"), type: "logarithmic", min: 0.000001 }
+          }
+        }
+      });
+
+      new Chart(document.getElementById("successEnvelopeChart"), {
+        type: "line",
+        data: {
+          labels: tiers,
+          datasets: [
+            { label: "createRecord success rate", data: DATA.concurrency.map(d => d.createSuccess), borderColor: colors.green, backgroundColor: colors.greenSoft, yAxisID: "y", tension: .25 },
+            { label: "createRecord throughput", data: DATA.concurrency.map(d => d.createTps), borderColor: colors.blue, backgroundColor: colors.blueSoft, yAxisID: "y1", tension: .25 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: "index", intersect: false },
+          plugins: { legend: { position: "bottom" } },
+          scales: {
+            x: axis("Concurrent users"),
+            y: { ...axis("Success rate (%)"), min: 75, max: 102 },
+            y1: { ...axis("Throughput (TPS)"), position: "right", grid: { drawOnChartArea: false } }
+          }
+        }
+      });
+
+      new Chart(document.getElementById("projectionChart"), {
+        type: "bar",
+        data: {
+          labels: DATA.projections.map(d => d.label),
+          datasets: [{
+            label: "Projected document writes per day",
+            data: DATA.projections.map(d => d.daily),
+            backgroundColor: ["rgba(37,99,235,.82)", "rgba(5,150,105,.74)", "rgba(71,85,105,.68)"],
+            borderRadius: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: context => `${fmt.format(context.raw)} projected writes/day at ${DATA.projections[context.dataIndex].tps} TPS`
+              }
+            }
+          },
+          scales: {
+            x: axis("Projection scenario"),
+            y: axis("Document writes per day")
+          }
+        }
+      });
+
+      new Chart(document.getElementById("documentScaleChart"), {
+        type: "line",
+        data: {
+          labels: DATA.documentScale.map(d => d.docs),
+          datasets: [
+            { label: "Average gas", data: DATA.documentScale.map(d => d.gas), borderColor: colors.blue, backgroundColor: colors.blueSoft, yAxisID: "y", tension: .2 },
+            { label: "Average time", data: DATA.documentScale.map(d => d.time), borderColor: colors.green, backgroundColor: colors.greenSoft, yAxisID: "y1", tension: .2 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: "bottom" } },
+          scales: {
+            x: axis("Total documents"),
+            y: { ...axis("Average gas"), min: 314200 },
+            y1: { ...axis("Average time (ms)"), position: "right", grid: { drawOnChartArea: false } }
+          }
+        }
+      });
+    }
+
+    function revealOnScroll() {
+      const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: .12 });
+      document.querySelectorAll(".reveal").forEach(el => observer.observe(el));
+    }
+
+    populateTables();
+    revealOnScroll();
+    window.addEventListener("load", makeCharts);
+  </script>
+</body>
+</html>

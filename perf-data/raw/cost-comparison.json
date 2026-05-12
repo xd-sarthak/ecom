@@ -1,0 +1,23 @@
+{
+  "registerIdentity": {
+    "gasUnits": 98000,
+    "ethMainnetUsd": 5.1450000000000005,
+    "baseL2Usd": 0.0034300000000000003,
+    "polygonUsd": 0.0026460000000000003,
+    "awsUsd": 0.00005
+  },
+  "grantConsent": {
+    "gasUnits": 42518,
+    "ethMainnetUsd": 2.2321950000000004,
+    "baseL2Usd": 0.0014881300000000003,
+    "polygonUsd": 0.0011479860000000001,
+    "awsUsd": 0.00003
+  },
+  "createRecord": {
+    "gasUnits": 141211,
+    "ethMainnetUsd": 7.4135775,
+    "baseL2Usd": 0.0049423850000000005,
+    "polygonUsd": 0.003812697,
+    "awsUsd": 0.0001
+  }
+}

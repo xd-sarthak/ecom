@@ -1,0 +1,9 @@
+[
+  {
+    "users": 10,
+    "tps": 0,
+    "p95Latency": 0,
+    "errorRate": 100,
+    "totalOps": 50
+  }
+]

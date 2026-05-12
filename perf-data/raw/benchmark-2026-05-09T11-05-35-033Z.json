@@ -1,0 +1,164 @@
+{
+  "tier_1": {
+    "grantConsent": {
+      "successRate": 5,
+      "throughputTps": 5.1236969317882215,
+      "avgLatencyMs": 47.75050599995302,
+      "p95LatencyMs": 47.75050599995302,
+      "p99LatencyMs": 47.75050599995302,
+      "minLatencyMs": 47.75050599995302,
+      "maxLatencyMs": 47.75050599995302,
+      "avgGasUsed": 59618,
+      "successCount": 1,
+      "failCount": 19,
+      "totalTimeMs": 195.17157500004396
+    },
+    "createRecord": {
+      "successRate": 100,
+      "throughputTps": 43.13645677601433,
+      "avgLatencyMs": 23.120151150002492,
+      "p95LatencyMs": 26.84425199998077,
+      "p99LatencyMs": 27.878389000019524,
+      "minLatencyMs": 19.02503199997591,
+      "maxLatencyMs": 27.878389000019524,
+      "avgGasUsed": 141206.8,
+      "successCount": 20,
+      "failCount": 0,
+      "totalTimeMs": 463.64494199998444
+    },
+    "fetchRecords": {
+      "successRate": 100,
+      "throughputTps": 331.669144705019,
+      "avgLatencyMs": 2.9986068400001384,
+      "p95LatencyMs": 4.425537000002805,
+      "p99LatencyMs": 7.63658300001407,
+      "minLatencyMs": 1.7389059999841265,
+      "maxLatencyMs": 7.897257999982685,
+      "avgGasUsed": 0,
+      "successCount": 100,
+      "failCount": 0,
+      "totalTimeMs": 301.5052850000211
+    },
+    "revokeConsent": {
+      "successRate": 100,
+      "throughputTps": 45.637531210400525,
+      "avgLatencyMs": 21.7481619999744,
+      "p95LatencyMs": 21.7481619999744,
+      "p99LatencyMs": 21.7481619999744,
+      "minLatencyMs": 21.7481619999744,
+      "maxLatencyMs": 21.7481619999744,
+      "avgGasUsed": 40264,
+      "successCount": 1,
+      "failCount": 0,
+      "totalTimeMs": 21.91178999998374
+    }
+  },
+  "tier_5": {
+    "grantConsent": {
+      "successRate": 10,
+      "throughputTps": 24.65326380146732,
+      "avgLatencyMs": 43.62161359997699,
+      "p95LatencyMs": 46.79664199997205,
+      "p99LatencyMs": 46.79664199997205,
+      "minLatencyMs": 40.9416360000032,
+      "maxLatencyMs": 46.79664199997205,
+      "avgGasUsed": 56195.6,
+      "successCount": 5,
+      "failCount": 45,
+      "totalTimeMs": 202.81290299998363
+    },
+    "createRecord": {
+      "successRate": 100,
+      "throughputTps": 99.54320360486048,
+      "avgLatencyMs": 50.08036529999925,
+      "p95LatencyMs": 62.88794500002405,
+      "p99LatencyMs": 63.99775999999838,
+      "minLatencyMs": 38.0118000000366,
+      "maxLatencyMs": 63.99775999999838,
+      "avgGasUsed": 141207.16,
+      "successCount": 50,
+      "failCount": 0,
+      "totalTimeMs": 502.29446299996926
+    },
+    "fetchRecords": {
+      "successRate": 100,
+      "throughputTps": 964.1264067213292,
+      "avgLatencyMs": 5.057777020001319,
+      "p95LatencyMs": 7.872193000046536,
+      "p99LatencyMs": 8.773431000008713,
+      "minLatencyMs": 1.785978999978397,
+      "maxLatencyMs": 11.441579000034835,
+      "avgGasUsed": 0,
+      "successCount": 250,
+      "failCount": 0,
+      "totalTimeMs": 259.30209799995646
+    },
+    "revokeConsent": {
+      "successRate": 100,
+      "throughputTps": 143.32915442853403,
+      "avgLatencyMs": 34.135014799993954,
+      "p95LatencyMs": 34.25679900002433,
+      "p99LatencyMs": 34.25679900002433,
+      "minLatencyMs": 33.8569959999877,
+      "maxLatencyMs": 34.25679900002433,
+      "avgGasUsed": 40261.6,
+      "successCount": 5,
+      "failCount": 0,
+      "totalTimeMs": 34.884737999993376
+    }
+  },
+  "tier_10": {
+    "grantConsent": {
+      "successRate": 10,
+      "throughputTps": 30.825731584619252,
+      "avgLatencyMs": 90.89538600000087,
+      "p95LatencyMs": 110.32367399998475,
+      "p99LatencyMs": 110.32367399998475,
+      "minLatencyMs": 76.78415700001642,
+      "maxLatencyMs": 110.32367399998475,
+      "avgGasUsed": 51066.8,
+      "successCount": 10,
+      "failCount": 90,
+      "totalTimeMs": 324.40430400002515
+    },
+    "createRecord": {
+      "successRate": 100,
+      "throughputTps": 126.9953777263825,
+      "avgLatencyMs": 78.43212656999938,
+      "p95LatencyMs": 96.92375499999616,
+      "p99LatencyMs": 98.48030799999833,
+      "minLatencyMs": 62.683940000017174,
+      "maxLatencyMs": 98.83329799998319,
+      "avgGasUsed": 141206.92,
+      "successCount": 100,
+      "failCount": 0,
+      "totalTimeMs": 787.4302339999704
+    },
+    "fetchRecords": {
+      "successRate": 100,
+      "throughputTps": 1787.647658579079,
+      "avgLatencyMs": 5.5755029480007945,
+      "p95LatencyMs": 9.298660999978893,
+      "p99LatencyMs": 13.150098000012804,
+      "minLatencyMs": 2.3294740000274032,
+      "maxLatencyMs": 14.083991000021342,
+      "avgGasUsed": 0,
+      "successCount": 500,
+      "failCount": 0,
+      "totalTimeMs": 279.69717500003753
+    },
+    "revokeConsent": {
+      "successRate": 100,
+      "throughputTps": 165.3162833612855,
+      "avgLatencyMs": 59.08702700001304,
+      "p95LatencyMs": 59.62625600001775,
+      "p99LatencyMs": 59.62625600001775,
+      "minLatencyMs": 58.306368999998085,
+      "maxLatencyMs": 59.62625600001775,
+      "avgGasUsed": 40262.8,
+      "successCount": 10,
+      "failCount": 0,
+      "totalTimeMs": 60.49010900000576
+    }
+  }
+}
